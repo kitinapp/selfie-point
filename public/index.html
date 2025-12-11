@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📸 GPS School | I-KITLab Selfie Point</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Animated Background -->
+  <div class="animated-bg"></div>
+  
+  <!-- Loading Screen -->
+  <div id="loadingScreen" class="loading-screen">
+    <div class="loader">
+      <div class="camera-icon">
+        <i class="fas fa-camera"></i>
+      </div>
+      <h3>GPS School Selfie Point</h3>
+      <p>Powered by I-KITLab Innovation</p>
+      <div class="progress mt-3" style="width: 200px; margin: 0 auto;">
+        <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 100%"></div>
+      </div>
+      <div class="mt-3">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Code Modal -->
+  <div class="modal fade" id="qrModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="fab fa-whatsapp me-2"></i>Connect WhatsApp</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center">
+          <div id="qrCodeContainer">
+            <p class="text-muted">Loading QR Code...</p>
+          </div>
+          <div class="mt-3">
+            <p class="small text-muted">
+              <strong>Instructions:</strong><br>
+              1. Open WhatsApp on your phone<br>
+              2. Tap Menu → Linked Devices<br>
+              3. Tap "Link a Device"<br>
+              4. Scan the QR code above
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div id="mainContainer" class="main-container" style="display: none;">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-md-6">
+            <div class="school-branding">
+              <h1 class="app-title">
+                <i class="fas fa-school me-2"></i>
+                GPS School <span class="pro-badge">Selfie Point</span>
+              </h1>
+              <p class="app-subtitle">I-KITLab Innovation Competition 2025</p>
+              <div class="badges-container">
+                <span class="badge bg-primary">Innovation Lab</span>
+                <span class="badge bg-success">Tech Competition</span>
+                <span class="badge bg-warning">Student Project</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6 text-end">
+            <div class="competition-info">
+              <div class="status-indicator">
+                <span class="status-dot" id="connectionDot"></span>
+                <span class="status-text" id="connectionStatus">Initializing...</span>
+              </div>
+              <div class="event-date mt-2">
+                <small><i class="fas fa-calendar me-1"></i>Innovation Day 2024</small>
+              </div>
+              <button class="btn btn-sm btn-outline-light mt-2" data-bs-toggle="modal" data-bs-target="#qrModal">
+                <i class="fab fa-whatsapp me-1"></i>QR Code
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <div class="container-fluid">
+        <div class="row g-4">
+          <!-- Camera Section -->
+          <div class="col-xl-8 col-lg-7">
+            <div class="studio-card">
+              <div class="card-header studio-header">
+                <div class="d-flex justify-content-between align-items-center">
+                  <h3><i class="fas fa-camera me-2"></i>GPS School Photo Studio</h3>
+                  <div class="studio-controls">
+                    <button class="btn btn-sm btn-outline-light" id="flipCamera">
+                      <i class="fas fa-sync-alt"></i> Flip Camera
+                    </button>
+                    <button class="btn btn-sm btn-outline-light" id="fullscreenBtn">
+                      <i class="fas fa-expand"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="card-body p-0">
+                <div class="camera-stage">
+                  <div class="camera-container">
+                    <video id="video" class="camera-view" autoplay playsinline></video>
+                    <canvas id="canvas" style="display: none;"></canvas>
+                    
+                    <!-- Frame Overlay -->
+                    <div id="frameOverlay" class="frame-overlay"></div>
+                    
+                    <!-- Countdown Overlay -->
+                    <div id="countdown" class="countdown-overlay">
+                      <div class="countdown-circle">
+                        <span class="countdown-number">3</span>
+                      </div>
+                    </div>
+
+                    <!-- Capture Flash -->
+                    <div class="capture-effect"></div>
+
+                    <!-- GPS School Watermark -->
+                    <div class="school-watermark">
+                      <div class="watermark-text">
+                        <strong>GPS School</strong>
+                        <small>I-KITLab Innovation</small>
+                      </div>
+                    </div>
+
+                    <!-- I-KITLab Watermark -->
+                    <div class="school-watermark ikit">
+                      <div class="watermark-text">
+                        <strong>I-KITLab</strong>
+                        <small>Innovation 2025</small>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Camera Controls -->
+                  <div class="camera-controls">
+                    <button class="control-btn btn-primary" id="openCamera">
+                      <i class="fas fa-camera"></i>
+                      <span>Start Camera</span>
+                    </button>
+                    
+                    <button class="control-btn btn-danger capture-btn" id="takeSelfie" disabled>
+                      <div class="capture-circle">
+                        <i class="fas fa-camera"></i>
+                      </div>
+                      <span>Capture</span>
+                    </button>
+                    
+                    <button class="control-btn btn-warning" id="retake" style="display: none;">
+                      <i class="fas fa-redo"></i>
+                      <span>Retake</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Camera Settings -->
+            <div class="settings-card mt-4">
+              <div class="card-header">
+                <h5><i class="fas fa-cogs me-2"></i>Camera Settings</h5>
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Timer Duration</label>
+                    <select id="timerSelect" class="form-select">
+                      <option value="0">No Timer</option>
+                      <option value="3" selected>3 Seconds</option>
+                      <option value="5">5 Seconds</option>
+                      <option value="10">10 Seconds</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Camera Selection</label>
+                    <select id="cameraSelect" class="form-select">
+                      <option value="">Default Camera</option>
+
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="enableWatermark" checked>
+                      <label class="form-check-label" for="enableWatermark">
+                        Show GPS School Watermark
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Competition Info -->
+            <div class="info-card mt-4">
+              <div class="card-header">
+                <h5><i class="fas fa-trophy me-2"></i>I-KITLab Innovation Competition</h5>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-6">
+                    <h6><i class="fas fa-school me-2 text-primary"></i>About GPS School</h6>
+                    <p class="small mb-2">Leading educational institution fostering innovation and technology education from Nursery to XII-Science.</p>
+                    <div class="school-features">
+                      <span class="badge bg-primary me-1 mb-1">CBSE</span>
+                      <span class="badge bg-success me-1 mb-1">RBSE</span>
+                      <span class="badge bg-warning me-1 mb-1">STSE</span>
+                      <span class="badge bg-info me-1 mb-1">Olympiads</span>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <h6><i class="fas fa-flask me-2 text-warning"></i>I-KITLab Mission</h6>
+                    <p class="small mb-2">Promoting STEM education and technological innovation among students through hands-on projects and competitions.</p>
+                    <div class="lab-features">
+                      <span class="badge bg-dark me-1 mb-1">Foundation</span>
+                      <span class="badge bg-secondary me-1 mb-1">Pre-Foundation</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sidebar -->
+          <div class="col-xl-4 col-lg-5">
+            <!-- Preview Section -->
+            <div class="preview-card">
+              <div class="card-header preview-header">
+                <h5><i class="fas fa-image me-2"></i>Photo Preview</h5>
+                <div class="preview-actions">
+                  <button class="btn btn-sm btn-outline-primary" id="downloadBtn" style="display: none;">
+                    <i class="fas fa-download"></i> Download
+                  </button>
+                </div>
+              </div>
+              <div class="card-body text-center">
+                <div id="previewContainer" class="preview-container">
+                  <img id="preview" class="preview-image" style="display: none;">
+                  <div id="noPreview" class="no-preview">
+                    <i class="fas fa-camera"></i>
+                    <p>Your GPS School memory will appear here</p>
+                    <small class="text-muted">Capture a photo to see preview</small>
+                  </div>
+                </div>
+                
+                <!-- Photo Stats -->
+                <div id="photoStats" class="photo-stats" style="display: none;">
+                  <div class="stat-item">
+                    <i class="fas fa-calendar"></i>
+                    <span id="photoDate">--</span>
+                  </div>
+                  <div class="stat-item">
+                    <i class="fas fa-file-image"></i>
+                    <span id="photoSize">-- KB</span>
+                  </div>
+                  <div class="stat-item">
+                    <i class="fas fa-school"></i>
+                    <span>GPS School</span>
+                  </div>
+                </div>
+              </div>
+            </div>     
+
+            <!-- Frame Selection Section -->
+            <div class="frames-card mt-4">
+              <div class="card-header">
+                <h5><i class="fas fa-images me-2"></i>Select Photo Frame</h5>
+                <div class="frame-counter">
+                  <span class="badge bg-primary" id="frameCount">0 Frames</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <!-- Frame Search -->
+                <div class="mb-3">
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" id="frameSearch" class="form-control" placeholder="Search frames...">
+                  </div>
+                </div>
+                
+                <!-- Frames Gallery -->
+                <div class="frames-gallery" id="framesGallery">
+                  <div class="text-center py-3">
+                    <div class="spinner-border text-primary" role="status">
+                    </div>
+                      <span class="visually-hidden">Loading frames...</span>
+                    <p class="small text-muted mt-2">Loading frames...</p>
+                  </div>
+                </div>
+                
+                <!-- Frame Customization -->
+                <div class="frame-customization mt-3" id="frameCustomization" style="display: none;">
+                  <div class="row g-2">
+                    <div class="col-6">
+                      <label class="form-label small">
+                        <i class="fas fa-expand-alt me-1"></i>Size
+                      </label>
+                      <input type="range" class="form-range" id="frameSize" min="80" max="120" value="100">
+                      <div class="small text-muted text-center" id="frameSizeValue">100%</div>
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label small">
+                        <i class="fas fa-adjust me-1"></i>Opacity
+                      </label>
+                      <input type="range" class="form-range" id="frameOpacity" min="50" max="100" value="90">
+                      <div class="small text-muted text-center" id="frameOpacityValue">90%</div>
+                    </div>
+                  </div>
+                  <div class="row g-2 mt-2">
+                    <div class="col-6">
+                      <button class="btn btn-sm btn-outline-primary w-100" id="resetFrame">
+                        <i class="fas fa-redo me-1"></i>Reset
+                      </button>
+                    </div>
+                    <div class="col-6">
+                      <button class="btn btn-sm btn-outline-danger w-100" id="removeFrame">
+                        <i class="fas fa-times me-1"></i>Remove
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- WhatsApp Section -->
+            <div class="send-card mt-4">
+              <div class="card-header send-header">
+                <h5><i class="fab fa-whatsapp me-2"></i>Share via WhatsApp</h5>
+                <div>
+                  <span class="badge bg-success" id="whatsappStatus">Checking...</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="mb-3">
+                  <label class="form-label"><i class="fas fa-phone me-1"></i>Phone Number</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-flag"></i></span>
+                    <input type="tel" id="phone" class="form-control" 
+                           placeholder="919876543210" pattern="[0-9]{10,12}">
+                  </div>
+                  <div class="form-text">Include country code without + (e.g., 91 for India)</div>
+                </div>
+                
+                <div class="mb-3">
+                  <label class="form-label"><i class="fas fa-comment me-1"></i>Photo Caption</label>
+                  <textarea id="caption" class="form-control" rows="3" 
+                            placeholder="Add your caption...">📸 Captured at GPS School I-KITLab Innovation Competition! 🏫✨ 
+
+Gurukripa Public School - Where Innovation Meets Education!
+
+#GPSSchool #IKITLab #Innovation2025 #GPSMemories</textarea>
+                </div>
+
+                <button id="sendWhatsapp" class="btn btn-success w-100 send-btn" disabled>
+                  <i class="fab fa-whatsapp"></i>
+                  <span>Share Memory on WhatsApp</span>
+                  <div class="send-loading" style="display: none;">
+                    <div class="spinner"></div>
+                  </div>
+                </button>
+
+                <div id="status" class="status-message mt-2" style="display: none;"></div>
+              </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="stats-card mt-4">
+              <div class="card-header">
+                <h5><i class="fas fa-chart-bar me-2"></i>Competition Statistics</h5>
+              </div>
+              <div class="card-body">
+                <div class="row text-center">
+                  <div class="col-6">
+                    <div class="stat-number" id="photosTaken">0</div>
+                    <div class="stat-label">Photos Taken</div>
+                  </div>
+                  <div class="col-6">
+                    <div class="stat-number" id="messagesSent">0</div>
+                    <div class="stat-label">Memories Shared</div>
+                  </div>
+                </div>
+                <div class="row text-center mt-3">
+                  <div class="col-12">
+                    <div class="stat-number" id="successRate">100%</div>
+                    <div class="stat-label">Success Rate</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="info-card mt-4">
+              <div class="card-header">
+                <h5><i class="fas fa-info-circle me-2"></i>How to Use</h5>
+              </div>
+              <div class="card-body">
+                <div class="steps">
+                  <div class="step-item">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                      <strong>Start Camera</strong>
+                      <p class="small mb-0">Click "Start Camera" to activate your device camera</p>
+                    </div>
+                  </div>
+                  <div class="step-item">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                      <strong>Select Frame</strong>
+                      <p class="small mb-0">Choose from various frames to enhance your photo</p>
+                    </div>
+                  </div>
+                  <div class="step-item">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                      <strong>Capture Photo</strong>
+                      <p class="small mb-0">Take a photo using the Capture button with timer options</p>
+                    </div>
+                  </div>
+                  <div class="step-item">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                      <strong>Share Memory</strong>
+                      <p class="small mb-0">Click "Share Memory" to send via WhatsApp instantly!</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tech Features -->
+            <div class="info-card mt-4">
+              <div class="card-header">
+                <h5><i class="fas fa-star me-2"></i>Premium Features</h5>
+              </div>
+              <div class="card-body">
+                <div class="features-list">
+                  <div class="feature-item">
+                    <i class="fas fa-images text-primary"></i>
+                    <span>Multiple Frames</span>
+                  </div>
+                  <div class="feature-item">
+                    <i class="fas fa-water text-primary"></i>
+                    <span>GPS School Watermark</span>
+                  </div>
+                  <div class="feature-item">
+                    <i class="fas fa-bolt text-warning"></i>
+                    <span>Instant WhatsApp Sharing</span>
+                  </div>
+                  <div class="feature-item">
+                    <i class="fas fa-hd-video text-success"></i>
+                    <span>HD Camera Support</span>
+                  </div>
+                  <div class="feature-item">
+                    <i class="fas fa-magic text-info"></i>
+                    <span>Auto Image Optimization</span>
+                  </div>
+                  <div class="feature-item">
+                    <i class="fas fa-mobile-alt text-secondary"></i>
+                    <span>Mobile Responsive</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-md-6">
+            <p class="mb-0">
+              <strong>Gurukripa Public School</strong> | I-KITLab Innovation Competition 2025 
+              | <i class="fas fa-graduation-cap"></i> Empowering Young Innovators
+            </p>
+            <small class="text-muted">Nursery to XII-Science | CBSE | RBSE | STSE | Olympiads</small>
+          </div>
+          <div class="col-md-6 text-end">
+            <div class="footer-stats">
+              <span class="stat"><i class="fas fa-camera"></i> <span id="totalPhotos">0</span> Memories</span>
+              <span class="stat"><i class="fab fa-whatsapp"></i> <span id="totalMessages">0</span> Shared</span>
+              <span class="stat"><i class="fas fa-users"></i> <span id="activeUsers">1</span> Active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

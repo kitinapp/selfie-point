@@ -1,0 +1,10 @@
+﻿node_modules/
+.wwebjs_auth/
+.wwebjs_cache/
+selfie_*.png
+.DS_Store
+*.log
+.env
+.env.local
+.env.production
+.env.development
